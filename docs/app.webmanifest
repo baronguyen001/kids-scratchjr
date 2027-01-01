@@ -1,0 +1,17 @@
+{
+  "name": "Xưởng Tí Hon",
+  "short_name": "Xưởng Tí Hon",
+  "description": "Tạo câu chuyện và trò chơi.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6b4caf",
+  "icons": [
+    {
+      "src": "assets/icon/Icon1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

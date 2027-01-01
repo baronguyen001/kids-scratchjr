@@ -1,0 +1,316 @@
+<!doctype html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta http-equiv="cache-control" content="no-cache"/><meta charset="utf-8"/><head><meta name="robots" content="noindex,nofollow">
+<script>
+(()=>{
+ const q=new URLSearchParams(location.search),n=q.get('bai');
+ const bai=/^[1-8]$/.test(n||'')?n:'';
+ window.__bai=bai;
+ window.__sjrURL=p=>p+(bai?'&bai='+bai:'');
+ const P=Storage.prototype,get=P.getItem,set=P.setItem,del=P.removeItem,failed=new Set();
+ const map=k=>{k=String(k);return bai&&/^scratchjr\.web\.(project\.v1$|assets\.v1$|asset\.)/.test(k)?'scratchjr.bai.'+bai+'.'+k:k};
+ const own=k=>k.startsWith('scratchjr.');
+ window.__sjrBytes=()=>{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(own(k))n+=2*(k.length+(get.call(localStorage,k)||'').length)}return n};
+ function fail(k){failed.add(k);dispatchEvent(new Event('scratchjr:quota'));}
+ P.getItem=function(k){return get.call(this,this===localStorage?map(k):k)};
+ P.removeItem=function(k){k=this===localStorage?map(k):k;const r=del.call(this,k);if(this===localStorage)failed.delete(k);return r};
+ P.setItem=function(k,v){k=this===localStorage?map(k):String(k);v=String(v);
+  try{if(this===localStorage&&own(k)){
+   const old=get.call(this,k),bytes=window.__sjrBytes()-(old===null?0:2*(k.length+old.length))+2*(k.length+v.length);
+   if(bytes>3145728)throw new DOMException('ScratchJr storage limit','QuotaExceededError');
+  }set.call(this,k,v);if(this===localStorage)failed.delete(k)}catch(e){if(this===localStorage&&own(k))fail(k);throw e}
+ };
+ window.__sjrSave=()=>new Promise((resolve,reject)=>{
+  if(!window.__scratchJrReady||!window.__requestSave){reject(Error('not ready'));return}
+  const saved=()=>{clearTimeout(t);failed.size?reject(Error('asset save failed')):resolve()},t=setTimeout(()=>{removeEventListener('scratchjr:project-saved',saved);reject(Error('save failed'))},2500);
+  addEventListener('scratchjr:project-saved',saved,{once:true});window.__requestSave();
+ });
+})();
+</script>
+<style>
+.flipme,.flipme:active{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
+#sjr-back{min-height:48px;padding:8px 14px;font:700 18px system-ui;white-space:nowrap;background:white;border:2px solid #355e7c;border-radius:10px;color:#17324a;cursor:pointer}
+#sjr-rotate{display:none}#sjr-notice{display:none;position:fixed;bottom:10px;left:3%;right:3%;z-index:100001;background:#fff0c5;color:#512b00;padding:16px;font:700 19px system-ui;border:3px solid #b35a00;border-radius:14px}
+.web-project-bar{gap:8px!important}.web-project-status{min-width:0}
+@media(max-width:1019px){html,body.web-app{overflow:hidden!important;min-width:0!important;width:100%!important}.web-project-bar{height:auto!important;min-height:64px;flex-wrap:wrap}.web-project-tools,.web-project-status,#web-editor{display:none!important}#sjr-rotate{position:fixed;inset:75px 0 0;z-index:100000;display:grid;place-content:center;text-align:center;padding:24px;background:#e8f2e2;color:#17324a;font:700 28px system-ui}}
+</style><title>Xưởng Tí Hon</title><meta name="theme-color" content="#6b4caf"/><meta name="description" content="Xưởng Tí Hon: tạo câu chuyện và trò chơi."/><link rel="icon" href="assets/icon/icon.png"/><link rel="apple-touch-icon" href="assets/icon/icon.png"/><link rel="manifest" href="app.webmanifest"/><style>body.web-app {
+        background: white;
+        overflow: auto;
+      }
+      .web-project-bar {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        height: 49px;
+        padding: 4px 16px;
+        border-bottom: 1px solid #c0c2c3;
+        background: #e9ecf0;
+      }
+      .web-project-tools {
+        display: flex;
+        flex-shrink: 0;
+        gap: 8px;
+      }
+      .web-project-tools button {
+        min-width: 64px;
+        min-height: 36px;
+        padding: 6px 12px;
+        border: 1px solid #b9c0c6;
+        border-radius: 8px;
+        background: #fff;
+        color: #355e7c;
+        font: 600 13px/1 system-ui, sans-serif;
+        cursor: pointer;
+      }
+      .web-project-tools button:hover { background: #e0f2fa; }
+      .web-project-tools button:focus-visible {
+        outline: 2px solid #355e7c;
+        outline-offset: 2px;
+      }
+      .web-project-tools button:active { background: #cde7f3; }
+      .web-project-tools button[aria-pressed="true"] {
+        background: #355e7c;
+        border-color: #355e7c;
+        color: white;
+      }
+      .web-project-status {
+        margin-left: auto;
+        color: #4c4d4f;
+        font: 12px/1.2 system-ui, sans-serif;
+        opacity: 0;
+        transition: opacity 180ms ease;
+      }
+      .web-project-status.visible { opacity: 1; }
+      #web-editor {
+        position: relative;
+        height: calc(100% - 49px);
+        min-width: 1020px;
+        min-height: 745px;
+        contain: layout;
+      }
+      #web-editor > .libframe,
+      #web-editor > .paintframe {
+        top: 0;
+        left: 0;
+      }</style><script>window.scratchJrPage = "editor";
+
+      // Read initial project data from URL hash or query param
+      // Hash: iframe.src = "index.html#" + encodeURIComponent(jsonString)
+      // Query: iframe.src = "index.html?data=" + jsonString (legacy)
+      if (window.location.hash && window.location.hash.length > 1) {
+        try {
+          window.savedContent = decodeURIComponent(
+            window.location.hash.substring(1)
+          );
+        } catch (e) {
+          window.savedContent = window.location.hash.substring(1);
+        }
+      } else {
+        var urlParams = new URLSearchParams(window.location.search);
+        var dataParam = urlParams.get("data");
+        if (dataParam) {
+          window.savedContent = dataParam;
+        }
+      }
+
+      // Standalone browser mode: restore the last autosaved project.
+      if (!window.savedContent) {
+        try {
+          window.savedContent = window.localStorage.getItem(
+            "scratchjr.web.project.v1"
+          );
+        } catch (e) {
+          // Storage can be disabled by the browser; the editor still works.
+        }
+      }
+
+      // Support postMessage for loading data after init
+      window.addEventListener("message", function (e) {
+        if (e.data && e.data.type === "LOAD_DATA") {
+          window.__scratchJrLoadData = e.data.data;
+          if (window.__scratchJrReady && window.__loadExternalProject) {
+            window.__loadExternalProject(e.data.data);
+          }
+        }
+        if (e.data && e.data.type === "REQUEST_SAVE") {
+          // Trigger a save from parent - calls Project.save which posts SAVE_DATA back
+          if (window.__scratchJrReady && window.__requestSave) {
+            window.__requestSave();
+          }
+        }
+      });</script><script defer="defer" src="bundle.js"></script></head><body class="web-app"><header class="web-project-bar"><nav class="web-project-tools" aria-label="Project file controls"><button type="button" id="web-new" title="New project">New</button> <button type="button" id="web-open" title="Mở dự án Xưởng Tí Hon">Open</button> <button type="button" id="web-save" title="Download a project backup">Save</button> <button type="button" id="web-mute" aria-label="Mute sounds" aria-pressed="false" title="Turn sounds off">Sound: On</button> <input id="web-file" type="file" accept="application/json,.json,.sjrweb" hidden/></nav><div id="web-status" class="web-project-status" role="status" aria-live="polite"></div></header><main id="web-editor" aria-label="Trình tạo Xưởng Tí Hon"><div class="frame" id="frame"></div><div class="libframe" id="libframe"></div><div class="paintframe" id="paintframe"></div></main><script>(function () {
+        var storageKey = "scratchjr.web.project.v1";
+        var statusTimer;
+        var status = document.getElementById("web-status");
+        var fileInput = document.getElementById("web-file");
+        var muteButton = document.getElementById("web-mute");
+        var muteKey = "scratchjr.web.muted.v1";
+        window.__scratchJrMuted = false;
+        try {
+          window.__scratchJrMuted = window.localStorage.getItem(muteKey) === "true";
+        } catch (e) {}
+
+        function updateMuteButton() {
+          muteButton.textContent = window.__scratchJrMuted ? "Sound: Off" : "Sound: On";
+          muteButton.title = window.__scratchJrMuted ? "Turn sounds on" : "Turn sounds off";
+          muteButton.setAttribute("aria-pressed", String(window.__scratchJrMuted));
+        }
+
+        updateMuteButton();
+        muteButton.addEventListener("click", function () {
+          window.__scratchJrMuted = !window.__scratchJrMuted;
+          if (window.tablet && window.tablet.setMuted) {
+            window.tablet.setMuted(window.__scratchJrMuted);
+          }
+          try {
+            window.localStorage.setItem(muteKey, String(window.__scratchJrMuted));
+          } catch (e) {}
+          updateMuteButton();
+        });
+
+        function showStatus(message) {
+          status.textContent = message;
+          status.classList.add("visible");
+          window.clearTimeout(statusTimer);
+          statusTimer = window.setTimeout(function () {
+            status.classList.remove("visible");
+          }, 1800);
+        }
+
+        function readProjectFile(text) {
+          var parsed = JSON.parse(text);
+          if (parsed && parsed.format === "scratchjr-web-v1") {
+            if (!Array.isArray(parsed.project) || !parsed.project[0] || !parsed.project[0].json) throw new Error("Invalid project");
+            Object.keys(parsed.assets || {}).forEach(function (name) {
+              window.localStorage.setItem("scratchjr.web.asset." + name, parsed.assets[name]);
+            });
+            window.localStorage.setItem("scratchjr.web.assets.v1", JSON.stringify(Object.keys(parsed.assets || {})));
+            return JSON.stringify(parsed.project);
+          }
+          if (!Array.isArray(parsed) || !parsed[0] || !parsed[0].json) throw new Error("Invalid project");
+          return text;
+        }
+
+        window.addEventListener("scratchjr:project-saved", function () {
+          showStatus("Saved in this browser");
+        });
+
+        document.getElementById("web-new").addEventListener("click", function () {
+          if (!window.confirm("Start a new project? The current project will remain in your downloaded backups only.")) return;
+          window.localStorage.removeItem(storageKey);
+          window.location.replace(window.location.pathname+window.location.search);
+        });
+
+        document.getElementById("web-open").addEventListener("click", function () {
+          fileInput.click();
+        });
+
+        fileInput.addEventListener("change", function () {
+          var file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              window.localStorage.setItem(storageKey, readProjectFile(reader.result));
+              window.location.replace(window.location.pathname+window.location.search);
+            } catch (e) {
+              window.alert("Tệp này không phải dự án hợp lệ.");
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById("web-save").addEventListener("click", function () {
+          if (window.__requestSave) window.__requestSave();
+          var data = window.localStorage.getItem(storageKey);
+          if (!data) {
+            showStatus("The project is not ready yet");
+            return;
+          }
+          var parsed = JSON.parse(data);
+          var name = (parsed[0].name || "ScratchJr-project")
+            .replace(/[^a-z0-9_-]+/gi, "-")
+            .replace(/^-|-$/g, "");
+          var assets = {};
+          try {
+            JSON.parse(window.localStorage.getItem("scratchjr.web.assets.v1") || "[]").forEach(function (assetName) {
+              var value = window.localStorage.getItem("scratchjr.web.asset." + assetName);
+              if (value !== null) assets[assetName] = value;
+            });
+          } catch (e) {}
+          var backup = JSON.stringify({
+            format: "scratchjr-web-v1",
+            project: parsed,
+            assets: assets,
+          });
+          var blob = new Blob([backup], { type: "application/json" });
+          var link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = (name || "ScratchJr-project") + ".sjrweb";
+          link.click();
+          window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+          showStatus("Backup downloaded");
+        });
+
+        if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("./sw.js");
+          });
+        }
+      })();</script><div id="sjr-rotate">Xoay ngang iPad để làm bài</div>
+<div id="sjr-notice" role="alert"></div>
+<script>
+(()=>{
+const notice=document.getElementById('sjr-notice');
+const show=s=>{notice.textContent=s;notice.style.display='block'};
+addEventListener('scratchjr:quota',()=>show('Bộ nhớ đã đầy. Phần mới chưa được lưu. Save chỉ tải bản đã lưu trước đó. Con ở lại trang này và nhờ bố mẹ giúp; đừng đóng hay tải lại trang.'));
+const b=document.createElement('button');b.id='sjr-back';b.textContent='← Về bài học';b.type='button';
+document.querySelector('.web-project-bar').prepend(b);
+b.onclick=async()=>{b.disabled=true;try{await window.__sjrSave();location.href='../kids-daily/tap-luyen/?mon=lap-trinh'+(window.__bai?'&bai='+window.__bai:'')}catch{show('Chưa lưu được bài. Phần mới chưa được lưu. Save chỉ tải bản đã lưu trước đó. Con ở lại trang này và nhờ bố mẹ giúp; đừng đóng hay tải lại trang.')}finally{b.disabled=false}};
+})();
+</script><script id="sjr-guide-data" type="application/json">{"1": [{"loi": "Con bấm vào Tic ở cột trái.", "anh": "svglibrary/Blue.svg", "dau": 0, "cuoi": 0}, {"loi": "Con kéo Tic ra chỗ trống bên trái, ngang giữa sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 1, "cuoi": 1}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 2, "cuoi": 2}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 3, "cuoi": 3}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 4, "cuoi": 4}, {"loi": "Con kéo khối đi phải nối sau khối vừa đặt.", "anh": "assets/blockicons/Foward.svg", "dau": 5, "cuoi": 5}, {"loi": "Con chạm số dưới khối đi phải, bấm số 4 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Foward.svg", "dau": 6, "cuoi": 8}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 9, "cuoi": 9}, {"loi": "Con kéo khối đi trái nối sau khối vừa đặt.", "anh": "assets/blockicons/Back.svg", "dau": 10, "cuoi": 10}, {"loi": "Con chạm số dưới khối đi trái, bấm số 2 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Back.svg", "dau": 11, "cuoi": 13}, {"loi": "Con bấm cờ xanh phía trên sân khấu để chạy bài.", "anh": "assets/ui/go.svg", "dau": 14, "cuoi": 14}], "2": [{"loi": "Con bấm nút hình phong cảnh phía trên.", "anh": "assets/ui/scene1.svg", "dau": 0, "cuoi": 0}, {"loi": "Con bấm hình City trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/City.svg", "dau": 1, "cuoi": 2}, {"loi": "Con kéo Tic ra chỗ trống bên trái, phía trên sân khấu để nhường đường cho xe.", "anh": "svglibrary/Blue.svg", "dau": 3, "cuoi": 3}, {"loi": "Con bấm dấu cộng ở cột trái.", "anh": "assets/ui/newsprite2.png", "dau": 4, "cuoi": 4}, {"loi": "Con bấm hình Car trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Car.svg", "dau": 5, "cuoi": 6}, {"loi": "Con kéo xe ra chỗ trống bên trái, phía dưới sân khấu.", "anh": "svglibrary/Car.svg", "dau": 7, "cuoi": 7}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 8, "cuoi": 8}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 9, "cuoi": 9}, {"loi": "Con bấm nhóm khối màu cam.", "anh": "assets/categories/FlowOff.svg", "dau": 10, "cuoi": 10}, {"loi": "Con kéo khối tốc độ nối sau khối vừa đặt.", "anh": "assets/blockicons/speed2.svg", "dau": 11, "cuoi": 11}, {"loi": "Con chạm mũi tên dưới khối tốc độ, bấm hình con thỏ.", "anh": "assets/blockicons/speed2.svg", "dau": 12, "cuoi": 13}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 14, "cuoi": 14}, {"loi": "Con kéo khối đi phải nối sau khối vừa đặt.", "anh": "assets/blockicons/Foward.svg", "dau": 15, "cuoi": 15}, {"loi": "Con chạm số dưới khối đi phải, bấm số 6 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Foward.svg", "dau": 16, "cuoi": 18}, {"loi": "Con bấm cờ xanh phía trên sân khấu để chạy bài.", "anh": "assets/ui/go.svg", "dau": 19, "cuoi": 19}], "3": [{"loi": "Con bấm nút hình phong cảnh phía trên.", "anh": "assets/ui/scene1.svg", "dau": 0, "cuoi": 0}, {"loi": "Con bấm hình Gym trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Gym.svg", "dau": 1, "cuoi": 2}, {"loi": "Con kéo Tic ra chỗ trống bên trái, phía dưới sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 3, "cuoi": 3}, {"loi": "Con bấm dấu cộng ở cột trái.", "anh": "assets/ui/newsprite2.png", "dau": 4, "cuoi": 4}, {"loi": "Con bấm hình Basketball trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Basketball.svg", "dau": 5, "cuoi": 6}, {"loi": "Con kéo bóng rổ ra chỗ trống giữa, phía dưới sân khấu.", "anh": "svglibrary/Basketball.svg", "dau": 7, "cuoi": 7}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 8, "cuoi": 8}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 9, "cuoi": 9}, {"loi": "Con bấm nhóm khối màu cam.", "anh": "assets/categories/FlowOff.svg", "dau": 10, "cuoi": 10}, {"loi": "Con kéo khối lặp nối sau khối vừa đặt.", "anh": "assets/blockicons/Repeat.svg", "dau": 11, "cuoi": 11}, {"loi": "Con chạm số dưới khối lặp, bấm số 4 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Repeat.svg", "dau": 12, "cuoi": 14}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 15, "cuoi": 15}, {"loi": "Con kéo khối nhảy vào bụng khối lặp.", "anh": "assets/blockicons/Hop.svg", "dau": 16, "cuoi": 16}, {"loi": "Con chạm số dưới khối nhảy, bấm số 2 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Repeat.svg", "dau": 17, "cuoi": 19}, {"loi": "Con bấm cờ xanh phía trên sân khấu để chạy bài.", "anh": "assets/ui/go.svg", "dau": 20, "cuoi": 20}], "4": [{"loi": "Con bấm nút hình phong cảnh phía trên.", "anh": "assets/ui/scene1.svg", "dau": 0, "cuoi": 0}, {"loi": "Con bấm hình Park trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Park.svg", "dau": 1, "cuoi": 2}, {"loi": "Con kéo Tic ra chỗ trống bên trái, phía dưới sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 3, "cuoi": 3}, {"loi": "Con bấm dấu cộng ở cột trái.", "anh": "assets/ui/newsprite2.png", "dau": 4, "cuoi": 4}, {"loi": "Con bấm hình Soccer Ball trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Soccerball.svg", "dau": 5, "cuoi": 6}, {"loi": "Con kéo bóng sát bên phải Tic, cách khoảng 2 ô, cùng hàng với Tic.", "anh": "svglibrary/Soccerball.svg", "dau": 7, "cuoi": 7}, {"loi": "Con bấm vào Tic ở cột trái.", "anh": "svglibrary/Blue.svg", "dau": 8, "cuoi": 8}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 9, "cuoi": 9}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 10, "cuoi": 10}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 11, "cuoi": 11}, {"loi": "Con kéo khối đi phải nối sau khối vừa đặt.", "anh": "assets/blockicons/Foward.svg", "dau": 12, "cuoi": 12}, {"loi": "Con chạm số dưới khối đi phải, bấm số 4 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Foward.svg", "dau": 13, "cuoi": 15}, {"loi": "Con bấm vào bóng Soccer Ball ở cột trái.", "anh": "svglibrary/Soccerball.svg", "dau": 16, "cuoi": 16}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 17, "cuoi": 17}, {"loi": "Con kéo khối hai bạn chạm nhau xuống vùng trắng.", "anh": "assets/blockicons/Bump.svg", "dau": 18, "cuoi": 18}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 19, "cuoi": 19}, {"loi": "Con kéo khối đi phải nối sau khối vừa đặt.", "anh": "assets/blockicons/Foward.svg", "dau": 20, "cuoi": 20}, {"loi": "Con chạm số dưới khối đi phải, bấm số 6 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Foward.svg", "dau": 21, "cuoi": 23}, {"loi": "Con bấm cờ xanh phía trên sân khấu để chạy bài.", "anh": "assets/ui/go.svg", "dau": 24, "cuoi": 24}], "5": [{"loi": "Con kéo Tic ra chỗ trống bên trái, phía dưới sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 0, "cuoi": 0}, {"loi": "Con bấm dấu cộng ở cột trái.", "anh": "assets/ui/newsprite2.png", "dau": 1, "cuoi": 1}, {"loi": "Con bấm hình Horse trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Horse.svg", "dau": 2, "cuoi": 3}, {"loi": "Con kéo ngựa ra chỗ trống giữa, phía dưới sân khấu.", "anh": "svglibrary/Horse.svg", "dau": 4, "cuoi": 4}, {"loi": "Con bấm nút lưới phía trên sân khấu để hiện các ô.", "anh": "assets/ui/gridOn.svg", "dau": 5, "cuoi": 5}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 6, "cuoi": 6}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 7, "cuoi": 7}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 8, "cuoi": 8}, {"loi": "Con kéo khối đi lên nối sau khối vừa đặt.", "anh": "assets/blockicons/Up.svg", "dau": 9, "cuoi": 9}, {"loi": "Con chạm số dưới khối đi lên, bấm số 2 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Up.svg", "dau": 10, "cuoi": 12}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 13, "cuoi": 13}, {"loi": "Con kéo khối đi phải nối sau khối vừa đặt.", "anh": "assets/blockicons/Foward.svg", "dau": 14, "cuoi": 14}, {"loi": "Con chạm số dưới khối đi phải, bấm số 1 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Foward.svg", "dau": 15, "cuoi": 17}, {"loi": "Con bấm cờ xanh phía trên sân khấu để chạy bài.", "anh": "assets/ui/go.svg", "dau": 18, "cuoi": 18}], "6": [{"loi": "Con kéo Tic ra chỗ trống bên trái, phía dưới sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 0, "cuoi": 0}, {"loi": "Con bấm dấu cộng ở cột trái.", "anh": "assets/ui/newsprite2.png", "dau": 1, "cuoi": 1}, {"loi": "Con bấm hình Sun trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Sun.svg", "dau": 2, "cuoi": 3}, {"loi": "Con kéo mặt trời ra chỗ trống giữa, phía trên sân khấu.", "anh": "svglibrary/Sun.svg", "dau": 4, "cuoi": 4}, {"loi": "Con bấm dấu cộng ở cột phải để thêm một trang.", "anh": "assets/ui/newpage.png", "dau": 5, "cuoi": 5}, {"loi": "Con bấm nút hình phong cảnh phía trên.", "anh": "assets/ui/scene1.svg", "dau": 6, "cuoi": 6}, {"loi": "Con bấm hình BeachNight trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/BeachNight.svg", "dau": 7, "cuoi": 8}, {"loi": "Con bấm dấu cộng ở cột trái.", "anh": "assets/ui/newsprite2.png", "dau": 9, "cuoi": 9}, {"loi": "Con bấm hình Moon trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/CrescentMoon.svg", "dau": 10, "cuoi": 11}, {"loi": "Con kéo trăng ra chỗ trống giữa, ngang giữa sân khấu.", "anh": "svglibrary/CrescentMoon.svg", "dau": 12, "cuoi": 12}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 13, "cuoi": 13}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 14, "cuoi": 14}, {"loi": "Con bấm nhóm khối màu tím.", "anh": "assets/categories/LooksOff.svg", "dau": 15, "cuoi": 15}, {"loi": "Con kéo khối ẩn nối sau khối vừa đặt.", "anh": "assets/blockicons/Disappear.svg", "dau": 16, "cuoi": 16}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 17, "cuoi": 17}, {"loi": "Con kéo khối đi lên nối sau khối vừa đặt.", "anh": "assets/blockicons/Up.svg", "dau": 18, "cuoi": 18}, {"loi": "Con chạm số dưới khối đi lên, bấm số 3 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Up.svg", "dau": 19, "cuoi": 21}, {"loi": "Con bấm nhóm khối màu tím.", "anh": "assets/categories/LooksOff.svg", "dau": 22, "cuoi": 22}, {"loi": "Con kéo khối hiện nối sau khối vừa đặt.", "anh": "assets/blockicons/Appear.svg", "dau": 23, "cuoi": 23}, {"loi": "Con bấm hình trang 1 ở cột phải.", "anh": "svglibrary/Blue.svg", "dau": 24, "cuoi": 24}, {"loi": "Con bấm vào Sun ở cột trái.", "anh": "svglibrary/Sun.svg", "dau": 25, "cuoi": 25}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 26, "cuoi": 26}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 27, "cuoi": 27}, {"loi": "Con bấm nhóm khối màu tím.", "anh": "assets/categories/LooksOff.svg", "dau": 28, "cuoi": 28}, {"loi": "Con kéo khối ẩn nối sau khối vừa đặt.", "anh": "assets/blockicons/Disappear.svg", "dau": 29, "cuoi": 29}, {"loi": "Con bấm nhóm khối màu đỏ.", "anh": "assets/categories/StopOff.svg", "dau": 30, "cuoi": 30}, {"loi": "Con kéo khối sang trang 2 nối sau khối vừa đặt.", "anh": "assets/blocks/endlong.svg", "dau": 31, "cuoi": 31}, {"loi": "Con bấm cờ xanh phía trên sân khấu để chạy bài.", "anh": "assets/ui/go.svg", "dau": 32, "cuoi": 32}], "7": [{"loi": "Con bấm nút hình phong cảnh phía trên.", "anh": "assets/ui/scene1.svg", "dau": 0, "cuoi": 0}, {"loi": "Con bấm hình Park trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Park.svg", "dau": 1, "cuoi": 2}, {"loi": "Con kéo Tic ra chỗ trống bên trái, ngang giữa sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 3, "cuoi": 3}, {"loi": "Con bấm dấu cộng ở cột trái.", "anh": "assets/ui/newsprite2.png", "dau": 4, "cuoi": 4}, {"loi": "Con bấm hình Tac trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Purple.svg", "dau": 5, "cuoi": 6}, {"loi": "Con kéo Tac ra chỗ trống bên phải, ngang giữa sân khấu.", "anh": "svglibrary/Purple.svg", "dau": 7, "cuoi": 7}, {"loi": "Con bấm vào Tic ở cột trái.", "anh": "svglibrary/Blue.svg", "dau": 8, "cuoi": 8}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 9, "cuoi": 9}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 10, "cuoi": 10}, {"loi": "Con bấm nhóm khối màu tím.", "anh": "assets/categories/LooksOff.svg", "dau": 11, "cuoi": 11}, {"loi": "Con kéo khối nói nối sau khối vừa đặt.", "anh": "assets/blockicons/Say.svg", "dau": 12, "cuoi": 12}, {"loi": "Con chạm chữ hi dưới khối nói, chạm vào cuối chữ hi trong ô, bấm phím xoá hai lần để bỏ chữ hi, gõ “Where are you going?”, bấm Enter để xong lời nói.", "anh": "assets/blockicons/Say.svg", "dau": 13, "cuoi": 17}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 18, "cuoi": 18}, {"loi": "Con kéo khối gửi thư màu cam nối sau khối vừa đặt.", "anh": "assets/blockicons/LetterSend_Orange.svg", "dau": 19, "cuoi": 19}, {"loi": "Con bấm vào Tac ở cột trái.", "anh": "svglibrary/Purple.svg", "dau": 20, "cuoi": 20}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 21, "cuoi": 21}, {"loi": "Con kéo khối nhận thư màu cam xuống vùng trắng.", "anh": "assets/blockicons/LetterGet_Orange.svg", "dau": 22, "cuoi": 22}, {"loi": "Con bấm nhóm khối màu tím.", "anh": "assets/categories/LooksOff.svg", "dau": 23, "cuoi": 23}, {"loi": "Con kéo khối nói nối sau khối vừa đặt.", "anh": "assets/blockicons/Say.svg", "dau": 24, "cuoi": 24}, {"loi": "Con chạm chữ hi dưới khối nói, chạm vào cuối chữ hi trong ô, bấm phím xoá hai lần để bỏ chữ hi, gõ “I am going to the park.”, bấm Enter để xong lời nói.", "anh": "assets/blockicons/Say.svg", "dau": 25, "cuoi": 29}, {"loi": "Con bấm cờ xanh phía trên sân khấu để chạy bài.", "anh": "assets/ui/go.svg", "dau": 30, "cuoi": 30}], "8": [{"loi": "Con bấm dấu cộng ở cột phải để thêm một trang.", "anh": "assets/ui/newpage.png", "dau": 0, "cuoi": 0}, {"loi": "Con bấm dấu cộng ở cột phải để thêm một trang.", "anh": "assets/ui/newpage.png", "dau": 1, "cuoi": 1}, {"loi": "Con bấm hình trang 1 ở cột phải.", "anh": "svglibrary/City.svg", "dau": 2, "cuoi": 2}, {"loi": "Con bấm nút hình phong cảnh phía trên.", "anh": "assets/ui/scene1.svg", "dau": 3, "cuoi": 3}, {"loi": "Con bấm hình City trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/City.svg", "dau": 4, "cuoi": 5}, {"loi": "Con bấm vào Tic ở cột trái.", "anh": "svglibrary/Blue.svg", "dau": 6, "cuoi": 6}, {"loi": "Con kéo Tic ra chỗ trống bên trái, ngang giữa sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 7, "cuoi": 7}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 8, "cuoi": 8}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 9, "cuoi": 9}, {"loi": "Con bấm nhóm khối màu tím.", "anh": "assets/categories/LooksOff.svg", "dau": 10, "cuoi": 10}, {"loi": "Con kéo khối nói nối sau khối vừa đặt.", "anh": "assets/blockicons/Say.svg", "dau": 11, "cuoi": 11}, {"loi": "Con chạm chữ hi dưới khối nói, chạm vào cuối chữ hi trong ô, bấm phím xoá hai lần để bỏ chữ hi, gõ “Đi chơi thôi!”, bấm Enter để xong lời nói.", "anh": "assets/blockicons/Say.svg", "dau": 12, "cuoi": 16}, {"loi": "Con bấm nhóm khối màu đỏ.", "anh": "assets/categories/StopOff.svg", "dau": 17, "cuoi": 17}, {"loi": "Con kéo khối sang trang 2 nối sau khối vừa đặt.", "anh": "assets/blocks/endlong.svg", "dau": 18, "cuoi": 18}, {"loi": "Con bấm hình trang 2 ở cột phải.", "anh": "svglibrary/Park.svg", "dau": 19, "cuoi": 19}, {"loi": "Con bấm nút hình phong cảnh phía trên.", "anh": "assets/ui/scene1.svg", "dau": 20, "cuoi": 20}, {"loi": "Con bấm hình Park trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Park.svg", "dau": 21, "cuoi": 22}, {"loi": "Con bấm vào Tic ở cột trái.", "anh": "svglibrary/Blue.svg", "dau": 23, "cuoi": 23}, {"loi": "Con kéo Tic ra chỗ trống bên trái, ngang giữa sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 24, "cuoi": 24}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 25, "cuoi": 25}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 26, "cuoi": 26}, {"loi": "Con bấm nhóm khối màu xanh dương.", "anh": "assets/categories/MotionOff.svg", "dau": 27, "cuoi": 27}, {"loi": "Con kéo khối đi phải nối sau khối vừa đặt.", "anh": "assets/blockicons/Foward.svg", "dau": 28, "cuoi": 28}, {"loi": "Con chạm số dưới khối đi phải, bấm số 3 trên bàn phím, chạm vùng trắng để đóng bàn phím.", "anh": "assets/blockicons/Foward.svg", "dau": 29, "cuoi": 31}, {"loi": "Con bấm nhóm khối màu đỏ.", "anh": "assets/categories/StopOff.svg", "dau": 32, "cuoi": 32}, {"loi": "Con kéo khối sang trang 3 nối sau khối vừa đặt.", "anh": "assets/blocks/endlong.svg", "dau": 33, "cuoi": 33}, {"loi": "Con bấm hình trang 3 ở cột phải.", "anh": "svglibrary/Bedroom.svg", "dau": 34, "cuoi": 34}, {"loi": "Con bấm nút hình phong cảnh phía trên.", "anh": "assets/ui/scene1.svg", "dau": 35, "cuoi": 35}, {"loi": "Con bấm hình Bedroom trong bảng vừa mở, bấm dấu tích để chọn hình này.", "anh": "svglibrary/Bedroom.svg", "dau": 36, "cuoi": 37}, {"loi": "Con bấm vào Tic ở cột trái.", "anh": "svglibrary/Blue.svg", "dau": 38, "cuoi": 38}, {"loi": "Con kéo Tic ra chỗ trống bên trái, ngang giữa sân khấu.", "anh": "svglibrary/Blue.svg", "dau": 39, "cuoi": 39}, {"loi": "Con bấm nhóm khối màu vàng.", "anh": "assets/categories/StartOff.svg", "dau": 40, "cuoi": 40}, {"loi": "Con kéo khối cờ xanh xuống vùng trắng.", "anh": "assets/blockicons/greenFlag.svg", "dau": 41, "cuoi": 41}, {"loi": "Con bấm nhóm khối màu tím.", "anh": "assets/categories/LooksOff.svg", "dau": 42, "cuoi": 42}, {"loi": "Con kéo khối nói nối sau khối vừa đặt.", "anh": "assets/blockicons/Say.svg", "dau": 43, "cuoi": 43}, {"loi": "Con chạm chữ hi dưới khối nói, chạm vào cuối chữ hi trong ô, bấm phím xoá hai lần để bỏ chữ hi, gõ “Về nhà rồi!”, bấm Enter để xong lời nói.", "anh": "assets/blockicons/Say.svg", "dau": 44, "cuoi": 48}, {"loi": "Con bấm hình trang 1 ở cột phải.", "anh": "svglibrary/City.svg", "dau": 49, "cuoi": 49}, {"loi": "Con bấm cờ xanh phía trên sân khấu để chạy bài.", "anh": "assets/ui/go.svg", "dau": 50, "cuoi": 50}]}</script><style>
+body.web-app{margin:0}
+body.sjr-guided{overflow:hidden}
+body.sjr-guided .web-project-bar{height:auto;min-height:110px;align-items:flex-start;padding:6px 8px;flex-wrap:nowrap;position:relative;z-index:10000}
+body.sjr-guided #web-status{display:none}
+body.sjr-guided #web-editor{height:calc(100dvh - var(--sjr-head,110px));min-height:0}
+body.sjr-guided #frame{min-height:0}
+body.sjr-guided #topsection{height:440px}
+#sjr-guide{flex:1 1 420px;min-width:0;background:#fff9df;border:2px solid #b88b22;border-radius:10px;padding:6px;box-sizing:border-box;color:#17324a;font:16px/1.35 system-ui}
+#sjr-guide-main{display:flex;align-items:center;gap:8px}
+#sjr-guide-image{width:40px;height:40px;object-fit:contain;flex-shrink:0}
+#sjr-guide-text{margin:0;white-space:normal;overflow-wrap:anywhere;font-size:16px;line-height:1.35}
+#sjr-guide-controls{position:absolute;left:8px;top:56px;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin:0}
+#sjr-guide button{min-width:44px;min-height:44px;padding:6px 9px;border:1px solid #355e7c;border-radius:8px;background:white;color:#17324a;font:700 16px system-ui;cursor:pointer}
+#sjr-guide-next{background:#ddf3c9!important;max-width:155px}#sjr-guide-count{font-weight:700}
+#sjr-guide [hidden]{display:none!important}
+@media(max-width:1019px){#sjr-guide{display:none}}
+</style><script>
+(()=>{
+const cards=JSON.parse(document.getElementById('sjr-guide-data').textContent)[window.__bai];
+if(!cards)return;
+document.body.classList.add('sjr-guided');
+const key='scratchjr.guide.v1.'+window.__bai;
+let pos=0;try{const saved=Number(localStorage.getItem(key));if(Number.isFinite(saved))pos=Math.max(0,Math.min(cards.length-1,Math.trunc(saved)))}catch{}
+let hidden=false;
+const panel=document.createElement('section');panel.id='sjr-guide';panel.setAttribute('aria-label','Hướng dẫn từng thao tác');
+panel.innerHTML='<div id="sjr-guide-main"><img id="sjr-guide-image" alt="Hình thao tác"><p id="sjr-guide-text" aria-live="polite"></p></div><div id="sjr-guide-controls"><span id="sjr-guide-count"></span><button id="sjr-guide-prev" aria-label="Thao tác trước">◀</button><button id="sjr-guide-next">Tiếp ▶</button><button id="sjr-guide-hide" aria-expanded="true">Ẩn</button><button id="sjr-guide-restart" aria-label="Làm lại từ đầu" title="Làm lại từ đầu">↺</button></div>';
+document.querySelector('.web-project-bar').append(panel);
+const el=s=>document.getElementById('sjr-guide-'+s);
+function size(){document.documentElement.style.setProperty('--sjr-head',document.querySelector('.web-project-bar').getBoundingClientRect().height+'px')}
+new ResizeObserver(size).observe(document.querySelector('.web-project-bar'));
+function draw(){
+ const card=cards[pos];panel.dataset.position=pos;panel.dataset.start=card.dau;panel.dataset.end=card.cuoi;
+ el('text').textContent=card.loi;el('image').src=card.anh;
+ el('count').textContent=(pos+1)+'/'+cards.length;
+ el('prev').disabled=pos===0;
+ el('next').textContent=pos===cards.length-1?'Làm xong, về bài học':'Tiếp ▶';
+ size();
+}
+function move(n){try{localStorage.setItem(key,String(n));pos=n;draw()}catch{}}
+el('prev').onclick=()=>move(Math.max(0,pos-1));
+el('next').onclick=()=>{if(pos===cards.length-1)document.getElementById('sjr-back').click();else move(pos+1)};
+el('restart').onclick=()=>{if(confirm('Con muốn đọc lại hướng dẫn từ đầu? Bài đang làm vẫn được giữ.'))move(0)};
+el('hide').onclick=()=>{hidden=!hidden;el('main').hidden=hidden;el('prev').hidden=hidden;el('next').hidden=hidden;el('restart').hidden=hidden;el('hide').textContent=hidden?'Hiện hướng dẫn':'Ẩn';el('hide').setAttribute('aria-expanded',String(!hidden));size()};
+draw();
+})();
+</script></body></html>
